@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ghost Drive</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../../layouts/main.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-gray-900 text-white h-screen flex overflow-hidden">
+    
+    <aside class="w-64 bg-gray-800 flex flex-col border-r border-gray-700">
+        <div class="h-16 flex items-center justify-center border-b border-gray-700">
+            <h1 class="text-2xl font-bold text-purple-500"><i class="fas fa-ghost mr-2"></i>Ghost</h1>
+        </div>
+        
+        <nav class="flex-1 p-4 space-y-2">
+            <button id="nav-home" class="w-full flex items-center p-3 bg-purple-600 rounded text-left hover:bg-purple-700 transition">
+                <i class="fas fa-hdd w-6"></i> My Storage
+            </button>
+        </nav>
+
+        <div class="p-4 border-t border-gray-700">
+            <div class="text-xs text-gray-500 mb-2">STORAGE STATUS</div>
+            <div class="w-full bg-gray-700 h-2 rounded-full overflow-hidden">
+                <div class="bg-green-500 h-full w-3/4"></div>
+            </div>
+            <div class="flex justify-between text-xs text-gray-400 mt-1">
+                <span>Encrypted 7x</span>
+                <span>Secure</span>
+            </div>
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col">
+        <header class="h-16 bg-gray-800 border-b border-gray-700 flex items-center justify-between px-6">
+            <div class="flex items-center space-x-4">
+                <button id="btn-back" class="text-gray-400 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed">
+                    <i class="fas fa-arrow-left text-xl"></i>
+                </button>
+                <div id="breadcrumbs" class="text-lg font-medium text-gray-300">
+                    root
+                </div>
+            </div>
+            
+            <div class="flex space-x-3">
+                <button id="btn-upload-file" class="bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded flex items-center shadow transition hover:shadow-lg">
+                    <i class="fas fa-file-upload mr-2"></i> Upload
+                </button>
+                <button id="btn-upload-link" class="bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded flex items-center shadow transition hover:shadow-lg">
+                    <i class="fas fa-link mr-2"></i> Link
+                </button>
+                <button id="btn-new-folder" class="bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded flex items-center shadow transition hover:shadow-lg">
+                    <i class="fas fa-folder-plus mr-2"></i> Folder
+                </button>
+                <button id="btn-save" class="bg-green-600 hover:bg-green-700 px-4 py-2 rounded flex items-center shadow-lg transition hover:scale-105">
+                    <i class="fas fa-save mr-2"></i> Save Changes
+                </button>
+            </div>
+        </header>
+
+        <div id="file-grid" class="flex-1 overflow-auto p-6 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 content-start">
+        </div>
+        
+        <div id="preview-modal" class="fixed inset-0 bg-black bg-opacity-90 z-50 hidden flex items-center justify-center">
+            <button id="btn-close-preview" class="absolute top-4 right-4 text-white text-3xl hover:text-gray-300">&times;</button>
+            <img id="preview-image" class="max-h-screen max-w-screen p-4 rounded shadow-2xl" src="">
+            <div id="preview-details" class="absolute bottom-4 left-4 bg-gray-800 p-4 rounded text-sm text-gray-300 border border-gray-600"></div>
+        </div>
+    </main>
+
+    <div id="context-menu" class="fixed bg-gray-800 border border-gray-600 shadow-xl rounded w-48 hidden z-50">
+        <button id="ctx-rename" class="w-full text-left px-4 py-2 hover:bg-gray-700 block border-b border-gray-700">Rename</button>
+        <button id="ctx-move" class="w-full text-left px-4 py-2 hover:bg-gray-700 block border-b border-gray-700">Move to...</button>
+        <button id="ctx-delete" class="w-full text-left px-4 py-2 hover:bg-red-900 text-red-300 block">Delete</button>
+    </div>
+
+    <dialog id="dialog-rename" class="bg-gray-800 text-white p-6 rounded shadow-2xl border border-gray-600 w-96 backdrop:bg-black backdrop:bg-opacity-50">
+        <h3 class="text-lg font-bold mb-4">Rename Item</h3>
+        <input type="text" id="input-rename" class="w-full bg-gray-700 p-2 rounded mb-4 focus:outline-none focus:ring-2 focus:ring-purple-500">
+        <div class="flex justify-end space-x-2">
+            <button id="btn-cancel-rename" class="px-4 py-2 rounded hover:bg-gray-700">Cancel</button>
+            <button id="btn-confirm-rename" class="bg-purple-600 px-4 py-2 rounded hover:bg-purple-700">Rename</button>
+        </div>
+    </dialog>
+    
+    <dialog id="dialog-new-folder" class="bg-gray-800 text-white p-6 rounded shadow-2xl border border-gray-600 w-96 backdrop:bg-black backdrop:bg-opacity-50">
+        <h3 class="text-lg font-bold mb-4">New Folder</h3>
+        <input type="text" id="input-new-folder" class="w-full bg-gray-700 p-2 rounded mb-4 focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Folder Name">
+        <div class="flex justify-end space-x-2">
+            <button id="btn-cancel-folder" class="px-4 py-2 rounded hover:bg-gray-700">Cancel</button>
+            <button id="btn-confirm-folder" class="bg-purple-600 px-4 py-2 rounded hover:bg-purple-700">Create</button>
+        </div>
+    </dialog>
+
+    <dialog id="dialog-upload-name" class="bg-gray-800 text-white p-6 rounded shadow-2xl border border-gray-600 w-96 backdrop:bg-black backdrop:bg-opacity-50">
+        <h3 class="text-lg font-bold mb-4">Name for Upload</h3>
+        <input type="text" id="input-upload-name" class="w-full bg-gray-700 p-2 rounded mb-4 focus:outline-none focus:ring-2 focus:ring-purple-500">
+        <div class="flex justify-end space-x-2">
+             <button id="btn-cancel-upload" class="px-4 py-2 rounded hover:bg-gray-700">Cancel</button>
+            <button id="btn-confirm-upload" class="bg-purple-600 px-4 py-2 rounded hover:bg-purple-700">Save</button>
+        </div>
+    </dialog>
+
+    <dialog id="dialog-move" class="bg-gray-800 text-white p-6 rounded shadow-2xl border border-gray-600 w-96 backdrop:bg-black backdrop:bg-opacity-50">
+        <h3 class="text-lg font-bold mb-4">Move to Folder</h3>
+        <select id="select-move-dest" class="w-full bg-gray-700 p-2 rounded mb-4 focus:outline-none">
+        </select>
+        <div class="flex justify-end space-x-2">
+            <button id="btn-cancel-move" class="px-4 py-2 rounded hover:bg-gray-700">Cancel</button>
+            <button id="btn-confirm-move" class="bg-purple-600 px-4 py-2 rounded hover:bg-purple-700">Move</button>
+        </div>
+    </dialog>
+
+    <dialog id="dialog-url" class="bg-gray-800 text-white p-6 rounded shadow-2xl border border-gray-600 w-96 backdrop:bg-black backdrop:bg-opacity-50">
+        <h3 class="text-lg font-bold mb-4">Paste Image URL</h3>
+        <input type="text" id="input-url" class="w-full bg-gray-700 p-2 rounded mb-4 focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="https://...">
+         <input type="text" id="input-url-name" class="w-full bg-gray-700 p-2 rounded mb-4 focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="File Name (e.g., photo.jpg)">
+        <div class="flex justify-end space-x-2">
+            <button id="btn-cancel-url" class="px-4 py-2 rounded hover:bg-gray-700">Cancel</button>
+            <button id="btn-confirm-url" class="bg-purple-600 px-4 py-2 rounded hover:bg-purple-700">Add</button>
+        </div>
+    </dialog>
+
+    <script src="dashboard.js"></script>
+</body>
+</html>
