@@ -19,14 +19,14 @@ function saveGhostFiles(dir, password, data) {
     const filesPath = path.join(dir, 'files.ghost');
     const keysPath = path.join(dir, 'keys.ghost');
 
-    fs.writeFileSync(filesPath, encryptedData, 'utf8');
-    fs.writeFileSync(keysPath, encryptedKeys, 'utf8');
+    fs.writeFileSync(filesPath, encryptedData);
+    fs.writeFileSync(keysPath, encryptedKeys);
     
     return { filesPath, keysPath };
 }
 
 function saveToExisting(filesPath, keysPath, password, data) {
-    const encryptedKeysFile = fs.readFileSync(keysPath, 'utf8');
+    const encryptedKeysFile = fs.readFileSync(keysPath);
 }
 
 function saveGhostSystem(filesPath, keysPath, password, data) {
@@ -41,7 +41,7 @@ function saveGhostSystem(filesPath, keysPath, password, data) {
     
     const keysFileObj = {
         salt: salt,
-        payload: keysEncryptedBlob
+        payload: keysEncryptedBlob.toString('base64')
     };
 
     fs.writeFileSync(filesPath, encryptedData);
@@ -61,13 +61,14 @@ function loadGhostSystem(filesPath, keysPath, password) {
     
     let keys;
     try {
-        const keysJson = decrypt(keysFileRaw.payload, masterKey);
-        keys = JSON.parse(keysJson);
+        const payloadBuf = Buffer.from(keysFileRaw.payload, 'base64');
+        const keysJsonBuf = decrypt(payloadBuf, masterKey);
+        keys = JSON.parse(keysJsonBuf.toString());
     } catch (e) {
         throw new Error('Incorrect Password');
     }
 
-    const filesEncrypted = fs.readFileSync(filesPath, 'utf8');
+    const filesEncrypted = fs.readFileSync(filesPath);
     const data = decryptLayered(filesEncrypted, keys);
     
     return data;

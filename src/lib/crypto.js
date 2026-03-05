@@ -1,7 +1,9 @@
 const crypto = require('crypto');
+const zlib = require('zlib');
 
 const ALGORITHM = 'aes-256-gcm';
 const IV_LENGTH = 16;
+const AUTH_TAG_LENGTH = 16;
 const LAYER_COUNT = 7;
 
 function generateKeys(count = LAYER_COUNT) {
@@ -12,50 +14,70 @@ function generateKeys(count = LAYER_COUNT) {
     return keys;
 }
 
-function encrypt(text, keyHex) {
+function encrypt(data, keyHex) {
     const iv = crypto.randomBytes(IV_LENGTH);
     const key = Buffer.from(keyHex, 'hex');
     const cipher = crypto.createCipheriv(ALGORITHM, key, iv);
-    let encrypted = cipher.update(text, 'utf8', 'hex');
-    encrypted += cipher.final('hex');
-    const authTag = cipher.getAuthTag().toString('hex');
-    return iv.toString('hex') + ':' + authTag + ':' + encrypted;
+    
+    const bufferData = Buffer.isBuffer(data) ? data : Buffer.from(data);
+    
+    const encrypted = Buffer.concat([
+        cipher.update(bufferData),
+        cipher.final()
+    ]);
+
+    const authTag = cipher.getAuthTag();
+    
+    return Buffer.concat([iv, authTag, encrypted]);
 }
 
-function decrypt(text, keyHex) {
-    const parts = text.split(':');
-    const iv = Buffer.from(parts.shift(), 'hex');
-    const authTag = Buffer.from(parts.shift(), 'hex');
-    const encryptedText = parts.join(':');
+function decrypt(buffer, keyHex) {
+    const iv = buffer.slice(0, IV_LENGTH);
+    const authTag = buffer.slice(IV_LENGTH, IV_LENGTH + AUTH_TAG_LENGTH);
+    const encryptedText = buffer.slice(IV_LENGTH + AUTH_TAG_LENGTH);
+    
     const key = Buffer.from(keyHex, 'hex');
     const decipher = crypto.createDecipheriv(ALGORITHM, key, iv);
     decipher.setAuthTag(authTag);
-    let decrypted = decipher.update(encryptedText, 'hex', 'utf8');
-    decrypted += decipher.final('utf8');
+    
+    const decrypted = Buffer.concat([
+        decipher.update(encryptedText),
+        decipher.final()
+    ]);
+    
     return decrypted;
 }
 
 function encryptLayered(data, keys) {
     let currentData = typeof data === 'string' ? data : JSON.stringify(data);
+    let bufferData = Buffer.from(currentData);
+    
+    bufferData = zlib.deflateSync(bufferData);
     
     for (const key of keys) {
-        currentData = encrypt(currentData, key);
+        bufferData = encrypt(bufferData, key);
     }
-    return currentData;
+    return bufferData;
 }
 
 function decryptLayered(encryptedData, keys) {
     let currentData = encryptedData;
+    if (!Buffer.isBuffer(currentData)) {
+        currentData = Buffer.from(currentData);
+    }
+
     const reversedKeys = [...keys].reverse();
     
     for (const key of reversedKeys) {
         currentData = decrypt(currentData, key);
     }
     
+    const decompressed = zlib.inflateSync(currentData);
+    
     try {
-        return JSON.parse(currentData);
+        return JSON.parse(decompressed.toString());
     } catch {
-        return currentData;
+        return decompressed.toString();
     }
 }
 

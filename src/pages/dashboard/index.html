@@ -63,10 +63,37 @@
         <div id="file-grid" class="flex-1 overflow-auto p-6 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 content-start">
         </div>
         
-        <div id="preview-modal" class="fixed inset-0 bg-black bg-opacity-90 z-50 hidden flex items-center justify-center">
-            <button id="btn-close-preview" class="absolute top-4 right-4 text-white text-3xl hover:text-gray-300">&times;</button>
-            <img id="preview-image" class="max-h-screen max-w-screen p-4 rounded shadow-2xl" src="">
-            <div id="preview-details" class="absolute bottom-4 left-4 bg-gray-800 p-4 rounded text-sm text-gray-300 border border-gray-600"></div>
+        <div id="preview-modal" class="fixed inset-0 bg-black/95 z-50 hidden flex flex-col backdrop-blur-sm transition-opacity duration-300 pointer-events-auto">
+            <!-- Toolbar / Header -->
+            <div class="absolute top-0 w-full p-4 flex justify-between items-center z-50 bg-gradient-to-b from-black/50 to-transparent">
+                <span id="preview-title" class="text-white font-medium text-lg drop-shadow-md pl-4"></span>
+                 <div class="flex space-x-4 pr-4">
+                     <button id="btn-zoom-out" class="text-white hover:text-purple-400 transition transform hover:scale-110"><i class="fas fa-search-minus text-2xl"></i></button>
+                     <button id="btn-zoom-in" class="text-white hover:text-purple-400 transition transform hover:scale-110"><i class="fas fa-search-plus text-2xl"></i></button>
+                     <button id="btn-close-preview" class="text-white hover:text-red-400 transition transform hover:scale-110 ml-4"><i class="fas fa-times text-3xl"></i></button>
+                </div>
+            </div>
+
+            <!-- Main Content Area -->
+            <div class="flex-1 flex items-center justify-center relative overflow-hidden w-full h-full">
+                <!-- Left Arrow -->
+                <button id="btn-prev-img" class="absolute left-4 z-40 p-4 rounded-full bg-black/20 hover:bg-purple-600/50 text-white transition-all backdrop-blur-md group hover:pl-3">
+                     <i class="fas fa-chevron-left text-3xl group-hover:-translate-x-1 transition-transform"></i>
+                </button>
+
+                <!-- Image Container with Zoom -->
+                <div id="image-container" class="transition-transform duration-200 ease-out flex items-center justify-center w-full h-full">
+                     <img id="preview-image" class="max-h-[90vh] max-w-[90vw] object-contain rounded-lg shadow-2xl transition-all" src="">
+                </div>
+
+                <!-- Right Arrow -->
+                 <button id="btn-next-img" class="absolute right-4 z-40 p-4 rounded-full bg-black/20 hover:bg-purple-600/50 text-white transition-all backdrop-blur-md group hover:pr-3">
+                     <i class="fas fa-chevron-right text-3xl group-hover:translate-x-1 transition-transform"></i>
+                </button>
+            </div>
+            
+             <!-- Footer info -->
+            <div id="preview-details" class="absolute bottom-6 left-1/2 transform -translate-x-1/2 bg-black/40 backdrop-blur px-6 py-2 rounded-full text-sm text-gray-200 border border-white/10 shadow-lg"></div>
         </div>
     </main>
 

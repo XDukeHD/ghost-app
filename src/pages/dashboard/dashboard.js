@@ -292,14 +292,94 @@ document.getElementById('btn-confirm-url').onclick = async () => {
 
 const previewModal = document.getElementById('preview-modal');
 const previewImage = document.getElementById('preview-image');
+const previewTitle = document.getElementById('preview-title');
 const previewDetails = document.getElementById('preview-details');
+const btnClosePreview = document.getElementById('btn-close-preview');
+const btnPrevImg = document.getElementById('btn-prev-img');
+const btnNextImg = document.getElementById('btn-next-img');
+const btnZoomIn = document.getElementById('btn-zoom-in');
+const btnZoomOut = document.getElementById('btn-zoom-out');
+
+let currentImageList = [];
+let currentImageIndex = -1;
+let currentZoom = 1;
 
 function showPreview(item) {
-    previewImage.src = item.content;
-    previewDetails.innerText = `Name: ${item.name}`;
+    currentImageList = currentFolder.children.filter(i => i.type !== 'folder');
+    currentImageIndex = currentImageList.indexOf(item);
+    currentZoom = 1;
+    
+    updatePreview();
     previewModal.classList.remove('hidden');
 }
-document.getElementById('btn-close-preview').onclick = () => previewModal.classList.add('hidden');
+
+function updatePreview() {
+    if (currentImageIndex < 0 || currentImageIndex >= currentImageList.length) return;
+    
+    const item = currentImageList[currentImageIndex];
+    previewImage.src = item.content;
+    previewTitle.innerText = item.name;
+    previewDetails.innerText = `${currentImageIndex + 1} / ${currentImageList.length}`;
+    
+    previewImage.style.transform = `scale(${currentZoom})`;
+}
+
+function nextImage() {
+    if (currentImageList.length <= 1) return;
+    currentImageIndex = (currentImageIndex + 1) % currentImageList.length;
+    currentZoom = 1;
+    updatePreview();
+}
+
+function prevImage() {
+    if (currentImageList.length <= 1) return;
+    currentImageIndex = (currentImageIndex - 1 + currentImageList.length) % currentImageList.length;
+    currentZoom = 1;
+    updatePreview();
+}
+
+function zoomIn() {
+    if (currentZoom < 3) {
+        currentZoom += 0.25;
+        previewImage.style.transform = `scale(${currentZoom})`;
+    }
+}
+
+function zoomOut() {
+    if (currentZoom > 0.5) {
+        currentZoom -= 0.25;
+        previewImage.style.transform = `scale(${currentZoom})`;
+    }
+}
+
+btnClosePreview.onclick = () => previewModal.classList.add('hidden');
+btnNextImg.onclick = (e) => { e.stopPropagation(); nextImage(); };
+btnPrevImg.onclick = (e) => { e.stopPropagation(); prevImage(); };
+btnZoomIn.onclick = (e) => { e.stopPropagation(); zoomIn(); };
+btnZoomOut.onclick = (e) => { e.stopPropagation(); zoomOut(); };
+
+document.addEventListener('keydown', (e) => {
+    if (previewModal.classList.contains('hidden')) return;
+    
+    switch(e.key) {
+        case 'ArrowRight':
+            nextImage();
+            break;
+        case 'ArrowLeft':
+            prevImage();
+            break;
+        case 'Escape':
+            previewModal.classList.add('hidden');
+            break;
+        case '+':
+        case '=': 
+             zoomIn();
+             break;
+        case '-':
+             zoomOut();
+             break;
+    }
+});
 
 document.getElementById('btn-back').onclick = goUp;
 
